@@ -28,6 +28,8 @@
 // 3. 複製後對 staging 跑 deid-scan.mjs --internal-ids（必須 0；zip 解開掃）。deid-scan 不收的非二進位檔複製成 .txt 補掃
 // 4. --out 不得在本 repo 內；已存在時必須是空目錄，或是公開 repo 的 clone（有 .git：除了 .git 全部換成這次匯出的內容，
 //    並自動設定 clone 的 core.autocrlf false）
+// 5. --out 是 clone 時，照 clone 的 .gitattributes 寫換行（eol=crlf 的檔寫成 CRLF，和 checkout 的結果相同），寫完核對換行：
+//    clone 的 index 有 CRLF blob 卻設了 text／eol、內容相同卻顯示已修改（假差異）、新內容會以 CRLF 存進 blob——有任何一項就停止
 //
 // 私有詞表與允許清單以參數或環境變數 MM_DEID_TERMS／MM_DEID_ALLOW 傳入（參數優先），不複製進 staging，路徑也不印出。
 
@@ -276,6 +278,80 @@ function prepareOut(out) {
   return 'clone'
 }
 
+// ---------- clone 的換行 ----------
+// 來源的 blob 一律是 LF（git show 讀的是 blob，不轉換）。clone 的 checkout 會照 .gitattributes 轉換，例如 proofread/.gitattributes 的
+// `*.cmd text eol=crlf` 會 checkout 成 CRLF。照 blob 原樣寫 LF 的話，檔案大小和 checkout 時不同，git status 會把內容相同的檔標成
+// 已修改（內容比對沒有差異，--renormalize 也沒有東西可改）。所以 clone 模式下照 clone 的屬性換成 checkout 會寫出的換行。
+
+const gitOut = (out, args, opts = {}) => execFileSync('git', ['-C', out, ...args], { maxBuffer: 256 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'], ...opts })
+
+function checkAttrs(out, paths) {
+  const fields = gitOut(out, ['check-attr', '-z', '--stdin', 'text', 'eol'], { input: paths.join('\0') + '\0' }).toString('utf8').split('\0')
+  const attrs = new Map(paths.map(p => [p, {}]))
+  for (let i = 0; i + 2 < fields.length; i += 3) {
+    const a = attrs.get(fields[i])
+    if (a) a[fields[i + 1]] = fields[i + 2]
+  }
+  return attrs
+}
+
+const looksBinary = data => data.includes(0)
+
+// 回傳 checkout 時的換行：'crlf'、'lf' 或 null（不轉換）。只處理本 repo 用得到的情況：text 明確設定或 auto＋eol
+function checkoutEol(a, data) {
+  if (a.text === 'unset' || (a.text === 'auto' && looksBinary(data))) return null
+  if (a.eol === 'crlf' || a.eol === 'lf') return a.text === 'unspecified' && looksBinary(data) ? null : a.eol
+  return null
+}
+
+function toCrlf(data) {
+  return Buffer.from(data.toString('latin1').replace(/\r?\n/g, '\r\n'), 'latin1')
+}
+
+function verifyCloneEol(out, attrs, written) {
+  const problems = []
+  // ① clone 的 index（上次 commit）有 CRLF 或混合換行的 blob，屬性卻要求正規化（text／eol）
+  for (const line of gitOut(out, ['ls-files', '--eol', '-z']).toString('utf8').split('\0').filter(Boolean)) {
+    const [info, p] = line.split('\t')
+    const [i, , attr] = info.trim().split(/\s+/)
+    if ((i === 'i/crlf' || i === 'i/mixed') && /attr\/(text|eol=)/.test(info) && !/attr\/-text/.test(info)) problems.push(`${p}：blob 是 ${i}，屬性 ${attr}（要 git add --renormalize）`)
+  }
+  // ② git status 顯示已修改，但轉成 blob 後和 index 相同（假差異）。
+  //    例外：這次匯出改了該檔的換行屬性（例：根目錄 .gitattributes 新加 *.cmd eol=crlf），clone 裡的檔是舊屬性 checkout 的，
+  //    換行本來就會不同；blob 不變，只把 index 的 stat 更新（git add 該檔，不產生變更）
+  const status = gitOut(out, ['status', '--porcelain=v1', '-z', '--untracked-files=no']).toString('utf8').split('\0').filter(Boolean)
+  const same = []
+  for (const entry of status) {
+    if (entry[1] !== 'M') continue
+    const p = entry.slice(3)
+    const now = gitOut(out, ['hash-object', '--', p]).toString('utf8').trim()
+    const indexed = gitOut(out, ['rev-parse', `:${p}`]).toString('utf8').trim()
+    if (now === indexed) same.push(p)
+  }
+  if (same.length) {
+    let before = null
+    try {
+      before = new Map()
+      const fields = gitOut(out, ['check-attr', '--source', 'HEAD', '-z', '--stdin', 'text', 'eol'], { input: same.join('\0') + '\0' }).toString('utf8').split('\0')
+      for (let i = 0; i + 2 < fields.length; i += 3) before.set(fields[i], { ...before.get(fields[i]), [fields[i + 1]]: fields[i + 2] })
+    } catch {
+      before = null // git 太舊，沒有 check-attr --source：一律當成假差異
+    }
+    const changedAttr = same.filter(p => before && attrs.get(p) && (before.get(p)?.text !== attrs.get(p).text || before.get(p)?.eol !== attrs.get(p).eol))
+    for (const p of same.filter(p => !changedAttr.includes(p))) problems.push(`${p}：內容和 blob 相同卻顯示已修改（工作目錄的換行和 checkout 的不同）`)
+    if (changedAttr.length) {
+      gitOut(out, ['add', '--', ...changedAttr])
+      console.log(`換行屬性這次有改、內容和 blob 相同（${changedAttr.length}）：已更新 index，不產生變更：${changedAttr.join('、')}`)
+    }
+  }
+  // ③ 沒有換行屬性、內容有 CRLF 的文字檔：clone 的 core.autocrlf 是 false，會照原樣以 CRLF 存進 blob
+  for (const { dest, data } of written) {
+    const a = attrs.get(dest)
+    if (a.text === 'unspecified' && a.eol === 'unspecified' && !looksBinary(data) && data.includes('\r\n')) problems.push(`${dest}：有 CRLF、沒有換行屬性，會以 CRLF 存進 blob`)
+  }
+  return problems
+}
+
 function walkFiles(dir, rel = '') {
   const out = []
   for (const entry of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
@@ -389,6 +465,27 @@ function main() {
   if (extra.length || written.length !== files.length) {
     fail(`staging 的檔案清單與允許清單不符：多出 ${extra.join('、') || '（無）'}；寫入 ${written.length}，應為 ${files.length}`)
   }
+  if (mode === 'clone') {
+    // .gitattributes 已經寫進 clone，照它判斷每個檔 checkout 時的換行
+    const attrs = checkAttrs(out, files.map(f => f.dest))
+    const converted = []
+    for (const f of files) {
+      if (checkoutEol(attrs.get(f.dest), f.data) !== 'crlf') continue
+      const crlf = toCrlf(f.data)
+      if (crlf.equals(f.data)) continue
+      fs.writeFileSync(path.join(out, ...f.dest.split('/')), crlf)
+      converted.push(f.dest)
+    }
+    console.log(`\n換行：照 clone 的 .gitattributes 寫成 CRLF（${converted.length}）${converted.length ? '：' + converted.join('、') : ''}`)
+    const eolProblems = verifyCloneEol(out, attrs, files)
+    if (eolProblems.length) {
+      console.log(`\n換行不一致（${eolProblems.length}）：`)
+      for (const m of eolProblems) console.log(`  ⚠ ${m}`)
+      fail(`clone 的換行有 ${eolProblems.length} 項不一致（見上）；不要推送，修正後重新匯出`)
+    }
+    console.log('換行核對：index 與屬性一致、沒有假差異、沒有會存成 CRLF 的新檔')
+  }
+
   const size = written.reduce((n, p) => n + fs.statSync(path.join(out, ...p.split('/'))).size, 0)
   console.log(`\nstaging：${mode === 'clone' ? '既有 clone，已換成這次匯出的內容' : '新目錄'}`)
   console.log(`寫入 ${written.length} 個檔案，${size} bytes（${kb(size)}）`)

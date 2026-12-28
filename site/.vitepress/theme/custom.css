@@ -18,6 +18,23 @@
   --vp-home-hero-name-background: linear-gradient(120deg, #5cc8bf 20%, #f2b45f);
 }
 
+/* 導覽列：頂端選單 8 項放不下的寬度（768～1151）改用漢堡選單。
+   預設主題在 768 以上就顯示完整選單，選單最右邊需要約 1113px（有側欄的頁），768～1088 時「更版紀錄」以後的項目與「…」落在視窗外，
+   768～959 還會讓整頁水平捲動。這裡沿用預設主題 < 768 的做法：藏起選單與「…」、顯示漢堡鈕，按下打開 VPNavScreen（選單、外觀切換、GitHub）。
+   1152 起才顯示完整選單（1120 時只剩 7px，留 40px 給字型差異）。選擇器多一層 .VPNav，權重高過預設主題的 scoped 樣式。 */
+@media (min-width: 768px) and (max-width: 1151px) {
+  .VPNav .VPNavBar .VPNavBarMenu,
+  .VPNav .VPNavBar .VPNavBarExtra {
+    display: none;
+  }
+  .VPNav .VPNavBar .VPNavBarHamburger {
+    display: flex;
+  }
+  header.VPNav .VPNavScreen {
+    display: block;
+  }
+}
+
 /* 下載區 */
 .mm-download {
   margin: 24px 0;
@@ -209,7 +226,24 @@
 .VPHero.has-image .image-bg {
   display: none;
 }
-@media (min-width: 960px) {
+/* 960～1151：預設主題已改成左右排，但文案區占 2/3，動畫只剩 229～352px，文字被截斷。這段寬度維持上下排：
+   文案照預設主題的寬螢幕樣式（靠左、大字），動畫排在按鈕下方、靠左，最寬 520px。1152 起才左右排（同導覽列改回完整選單的寬度） */
+@media (min-width: 960px) and (max-width: 1151px) {
+  .VPHero.has-image .container {
+    flex-direction: column;
+  }
+  .VPHero.has-image .main {
+    width: 100%;
+  }
+  .VPHero.has-image .image {
+    flex-grow: 0;
+    min-height: 0;
+  }
+  .VPHero.has-image .image-container {
+    margin: 0;
+  }
+}
+@media (min-width: 1152px) {
   .VPHero.has-image .image {
     order: 2;
     display: flex;

@@ -1,4 +1,7 @@
 # macOS 與 Linux 執行的腳本固定 LF：Windows 上 core.autocrlf=true 時 checkout 成 CRLF 會讓腳本無法執行。
-# 其餘檔案照來源原樣
 *.sh text eol=lf
 *.command text eol=lf
+# Windows 的 .cmd 固定 CRLF：cmd.exe 遇到 LF 會讀錯標籤與續行；在 macOS／Linux 或 core.autocrlf=false 下 clone 也要拿到 CRLF，
+# 和 Release zip 內的同名檔相同（blob 照 git 慣例存 LF）。proofread/.gitattributes 也有同一條
+*.cmd text eol=crlf
+# 其餘檔案照來源原樣
