@@ -29,7 +29,8 @@ import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
 
 const EXTENSIONS = new Set([
-  '.md', '.vue', '.ts', '.mts', '.css', '.json', '.jsonl', '.html', '.svg', '.js', '.mjs', '.toml', '.txt', '.srt', '.xml', '.yml', '.yaml',
+  '.md', '.vue', '.ts', '.mts', '.css', '.json', '.jsonl', '.html', '.svg', '.js', '.mjs', '.toml', '.txt', '.srt', '.vtt', '.ass', '.ssa', '.sbv', '.lrc',
+  '.xml', '.yml', '.yaml',
   '.py', '.ps1', '.sh', '.cmd', '.command', '.tsv', '.cfg', '.ini', '.csv'
 ])
 // 不掃的目錄：依賴、建置快取、本機產物（測試輸出、venv、分析工具快取）。dist 要另外當路徑參數傳入才掃
@@ -59,7 +60,8 @@ const EMAIL_ALLOWED = /(^|\.)example\.(com|org|net)$/
 // 內部編號（--internal-ids）。正則刻意寫成不會命中這支腳本自己的形式（例：用字元類別拆開字面字串）
 const INTERNAL_PATTERNS = [
   ['內部 id-工單號', /\bT[0-9]{4}\b|\bT#{4}(?!#)|\bCT-T[0-9]{3}\b/g],
-  ['內部 id-決策號', /\bD[0-9]{2,3}\b|\bD#{3}(?!#)/g],
+  // 決策號收兩碼以上（超過 999 照常往上，四碼以上也收；與 Control Tower Portal 的 deid-scan.mjs 一致）
+  ['內部 id-決策號', /\bD[0-9]{2,}\b|\bD#{3}(?!#)/g],
   ['內部 id-BUG／PLAN／EXP', /\b(?:BUG|PLAN|EXP)-[0-9]{3}\b/g],
   ['內部 id-本地規則', /\bLR-[0-9]{3}\b/g],
   ['內部 id-驗收條件', /\bAC-[0-9]+\b/g],

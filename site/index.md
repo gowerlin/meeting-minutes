@@ -7,9 +7,6 @@ hero:
   name: 會議錄音，交給自己的電腦
   text: 本機轉成逐字稿，AI 整理成會議記錄
   tagline: 錄音檔留在你的電腦上，不上傳。轉寫完成後，可以讓 GPT（OpenAI）或 Claude（Anthropic）校正錯字、整理出摘要、決議與待辦，每一項都附時間碼，方便回頭聽；兩者都能用時預設 GPT。
-  image:
-    src: /logo.svg
-    alt: ''
   actions:
     - theme: brand
       text: 開始安裝

@@ -192,3 +192,418 @@
   font-size: 13px;
   color: var(--vp-c-text-2);
 }
+
+/* 首頁 hero 右側的示意動畫（MeetingDemo）：取代預設的 hero 圖片位置 */
+.VPHero.has-image .image {
+  order: 3;
+  margin: 40px 0 0;
+}
+.VPHero.has-image .image-container {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin: 0 auto;
+  transform: none;
+}
+.VPHero.has-image .image-bg {
+  display: none;
+}
+@media (min-width: 960px) {
+  .VPHero.has-image .image {
+    order: 2;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    margin: 0 0 0 48px;
+  }
+  .VPHero.has-image .image-container {
+    max-width: 500px;
+    margin: 0 0 0 auto;
+  }
+}
+
+.mm-demo {
+  --mm-amber-soft: rgba(184, 106, 18, 0.14);
+  margin: 0;
+  min-width: 0;
+  text-align: left;
+}
+.dark .mm-demo {
+  --mm-amber-soft: rgba(242, 180, 95, 0.16);
+}
+.mm-demo-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.mm-demo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 14px;
+  background: var(--vp-c-bg-soft);
+  box-shadow: 0 10px 30px rgba(15, 40, 40, 0.08);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--vp-c-text-1);
+}
+.dark .mm-demo-card {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.mm-demo-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+/* 檔名列 */
+.mm-demo-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.mm-demo-head > .mm-demo-icon {
+  color: var(--mm-amber);
+}
+.mm-demo-file {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.mm-demo-len {
+  flex: none;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+}
+.mm-demo-local {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 1px 8px;
+  border: 1px solid var(--vp-c-brand-1);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vp-c-brand-1);
+}
+
+/* 波形與轉寫進度 */
+.mm-demo-wave {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mm-demo-wave svg {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+}
+.mm-demo-wave rect {
+  fill: var(--vp-c-divider);
+  transition: fill 0.25s;
+}
+.mm-demo-wave rect.is-done {
+  fill: var(--vp-c-brand-1);
+}
+.mm-demo-clock {
+  flex: none;
+  width: 3.4em;
+  text-align: right;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+}
+
+/* 四個步驟 */
+.mm-demo-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mm-demo-steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 5px 6px;
+  border-radius: 8px;
+  color: var(--vp-c-text-3);
+  transition: background-color 0.3s, color 0.3s;
+}
+.mm-demo-steps li.is-current {
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+.mm-demo-steps li.is-done {
+  color: var(--vp-c-text-2);
+}
+.mm-demo-step-no {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+.mm-demo-steps li.is-done .mm-demo-step-no {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-1);
+  color: var(--vp-c-bg);
+}
+/* 窄螢幕：步驟的號碼與名稱上下排，名稱才放得下 */
+@media (max-width: 479px) {
+  .mm-demo-steps li {
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 2px;
+  }
+}
+.mm-demo-step-no svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+.mm-demo-step-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 疊在同一格的內容：高度取最高的一層，切換時不改變版面 */
+.mm-demo-stack {
+  display: grid;
+}
+.mm-demo-stack > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s, visibility 0.4s;
+}
+.mm-demo-stack > .is-on {
+  opacity: 1;
+  visibility: visible;
+}
+
+.mm-demo-panel-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--vp-c-text-2);
+}
+.mm-demo-panel-title em {
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--mm-amber-soft);
+  font-style: normal;
+  font-weight: 600;
+  color: var(--mm-amber);
+}
+
+.mm-demo-panel {
+  margin-top: -6px;
+  padding: 10px 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg);
+}
+.mm-demo-lines,
+.mm-demo-minutes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mm-demo-lines li,
+.mm-demo-minutes li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  line-height: 24px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.35s, transform 0.35s;
+}
+.mm-demo-lines li.is-shown,
+.mm-demo-minutes li.is-shown {
+  opacity: 1;
+  transform: none;
+}
+.mm-demo-time {
+  flex: none;
+  font-family: var(--vp-font-family-mono);
+  font-size: 11px;
+  color: var(--vp-c-text-2);
+}
+.mm-demo-who {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--vp-c-default-soft);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--vp-c-text-2);
+}
+.mm-demo-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 校正：改之前只顯示原字；改了之後原字劃掉、新字標色 */
+.mm-demo-fix del,
+.mm-demo-fix ins {
+  text-decoration: none;
+}
+.mm-demo-fix ins {
+  display: none;
+}
+.mm-demo-fix.is-fixed del {
+  margin: 0 1px;
+  color: var(--vp-c-text-3);
+  text-decoration: line-through;
+}
+.mm-demo-fix.is-fixed ins {
+  display: inline;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--mm-amber-soft);
+  font-weight: 600;
+  color: var(--mm-amber);
+}
+
+.mm-demo-kind {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+.mm-demo-minutes li.is-decision .mm-demo-kind {
+  background: var(--mm-amber-soft);
+  color: var(--mm-amber);
+}
+.mm-demo-minutes li.is-todo .mm-demo-kind {
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-1);
+}
+.mm-demo-minutes .mm-demo-time {
+  margin-left: auto;
+  padding: 0 5px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+  line-height: 18px;
+  color: var(--vp-c-brand-1);
+}
+
+/* 狀態列 */
+.mm-demo-status {
+  min-height: 28px;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--vp-c-text-2);
+}
+.mm-demo-status > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mm-demo-final {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  max-width: 100%;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--vp-c-brand-1);
+  color: var(--vp-c-bg);
+}
+.mm-demo-final strong {
+  flex: none;
+  font-size: 13px;
+}
+.mm-demo-final span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mm-demo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 34px;
+  margin-top: 10px;
+}
+.mm-demo-pause {
+  padding: 4px 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+  transition: border-color 0.25s, color 0.25s;
+}
+.mm-demo-pause:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+.mm-demo-pause:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+.mm-demo-still-note {
+  font-size: 12px;
+  line-height: 32px;
+  color: var(--vp-c-text-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-demo *,
+  .mm-demo *::before,
+  .mm-demo *::after {
+    transition: none !important;
+  }
+}
